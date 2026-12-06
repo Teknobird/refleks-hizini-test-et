@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Refleks &amp; Hedef Vurma Arenası</title>
+<style>
+:root{--bg:#07080f;--panel:#0f1120;--line:#242850;--tx:#e8ebff;--mut:#8f95c7;--cy:#18f0ff;--mg:#ff2bd6;--gr:#39ff88;--rd:#ff3355;--yl:#ffd23f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);
+ font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+ touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+#app{height:100%;max-width:800px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;gap:10px;flex:none}
+.brand{font-weight:800;font-size:clamp(14px,3.2vw,19px);letter-spacing:.3px;white-space:nowrap;
+ color:var(--cy);text-shadow:0 0 14px rgba(24,240,255,.55)}
+.brand i{font-style:normal;color:var(--mg);text-shadow:0 0 14px rgba(255,43,214,.6)}
+.recs{margin-left:auto;display:flex;gap:6px;min-width:0}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 9px;text-align:right;line-height:1.15}
+.rec small{display:block;color:var(--mut);font-size:10.5px;white-space:nowrap}
+.rec b{font-size:clamp(13px,3vw,16px);font-variant-numeric:tabular-nums;color:var(--yl)}
+#snd{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:17px;line-height:1}
+#snd:hover,.tab:hover{border-color:var(--cy)}
+#snd.off{opacity:.5}
+nav{display:flex;gap:6px;flex:none}
+.tab{flex:1;padding:9px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
+ font-weight:700;font-size:clamp(12px,3vw,15px);color:var(--mut);transition:.15s}
+.tab.on{color:#04050b;background:var(--cy);border-color:var(--cy);box-shadow:0 0 18px rgba(24,240,255,.45)}
+.tab:focus-visible,#snd:focus-visible{outline:2px solid var(--mg);outline-offset:2px}
+#stage{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;
+ background:radial-gradient(ellipse at 50% 40%,#161a38,#090a15 70%);transition:box-shadow .1s}
+#stage.red{background:linear-gradient(160deg,#c3122f,#7d0a1d);border-color:var(--rd)}
+#stage.green{background:linear-gradient(160deg,#17e06f,#0a9a4a);border-color:var(--gr)}
+#stage.early{background:linear-gradient(160deg,#d98200,#8f5200);border-color:var(--yl)}
+#stage.flash{box-shadow:inset 0 0 40px 6px rgba(255,51,85,.55)}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:10px;padding:16px;text-align:center;pointer-events:none}
+#ov h2{font-size:clamp(22px,6vw,40px);line-height:1.1;font-weight:800}
+#ov p{max-width:520px;color:#d4d8ff;font-size:clamp(12px,2.8vw,15px);line-height:1.45}
+#stage.red #ov p,#stage.green #ov p,#stage.early #ov p{color:#fff;opacity:.9}
+.big{font-size:clamp(46px,14vw,92px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--cy);
+ text-shadow:0 0 24px rgba(24,240,255,.5);line-height:1}
+.big small{font-size:.32em;color:var(--mut);margin-left:4px}
+.rank{display:inline-block;padding:5px 16px;border-radius:99px;font-weight:800;font-size:clamp(14px,3.6vw,20px);
+ color:#04050b;background:var(--mg);box-shadow:0 0 20px rgba(255,43,214,.55)}
+.cta{margin-top:4px;padding:9px 20px;border-radius:99px;border:1px solid var(--cy);color:var(--cy);font-weight:700;font-size:clamp(12px,3vw,15px)}
+.newrec{color:var(--yl);font-weight:800;font-size:clamp(13px,3.2vw,17px);text-shadow:0 0 12px rgba(255,210,63,.6)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.row .cta{margin-top:0}
+button.cta{background:transparent;font-family:inherit}
+.copy{pointer-events:auto;border-color:var(--mg);color:var(--mg)}
+.copy:hover{background:rgba(255,43,214,.14)}
+.copy:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+#hC{transition:color .15s,border-color .15s}
+@media (max-width:420px){#hud span{padding:3px 6px;font-size:11px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips span{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:clamp(12px,4vw,34px);justify-content:center;flex-wrap:wrap}
+.stats div{min-width:76px}
+.stats b{display:block;font-size:clamp(22px,6vw,36px);font-variant-numeric:tabular-nums;color:var(--gr)}
+.stats small{color:var(--mut);font-size:12px}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:none;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
+#hud span{background:rgba(7,8,15,.75);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;
+ font-size:clamp(12px,3vw,15px);font-variant-numeric:tabular-nums}
+#hud b{color:var(--cy)}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--mg),var(--cy));width:100%;display:none;z-index:3}
+.target{position:absolute;border-radius:50%;z-index:2;cursor:pointer;will-change:transform;
+ background:radial-gradient(circle,#fff 0 11%,var(--mg) 12% 28%,#0b0b1f 29% 38%,var(--cy) 39% 60%,#0b0b1f 61% 68%,var(--mg) 69% 100%);
+ box-shadow:0 0 22px rgba(255,43,214,.7),0 0 46px rgba(24,240,255,.35)}
+.pt{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:4}
+.pop{position:absolute;pointer-events:none;z-index:5;font-weight:800;font-size:clamp(16px,4vw,22px);color:var(--yl);text-shadow:0 0 10px rgba(255,210,63,.8)}
+@media (max-height:480px){#app{padding:6px;gap:5px}.tab{padding:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <div class="brand">REFLEKS <i>&amp;</i> HEDEF</div>
+  <div class="recs">
+   <div class="rec"><small>En iyi skor</small><b id="rS">-</b></div>
+   <div class="rec"><small>En hızlı tepki</small><b id="rM">-</b></div>
+  </div>
+  <button id="snd" aria-label="Sesi aç veya kapat" title="Sesi aç / kapat">🔊</button>
+ </header>
+ <nav>
+  <button class="tab on" data-m="react">Tepki Hızı Testi</button>
+  <button class="tab" data-m="aim">30 Saniye Hedef Vurma</button>
+ </nav>
+ <div id="stage">
+  <div id="hud"><span>Süre <b id="hT">30.0</b></span><span>Skor <b id="hS">0</b></span><span>İsabet <b id="hA">%100</b></span><span id="hC">Kombo x1 (0)</span></div>
+  <div id="ov"></div>
+  <div id="bar"></div>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var st=$("#stage"),ov=$("#ov"),hud=$("#hud"),bar=$("#bar");
+
+/* ---------- Yerel kayıt ---------- */
+function ld(k){try{var v=localStorage.getItem(k);return v===null?null:JSON.parse(v)}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var bestScore=ld("rh_skor"),bestMs=ld("rh_ms");
+function showRecs(){$("#rS").textContent=bestScore==null?"-":bestScore;$("#rM").textContent=bestMs==null?"-":bestMs+" ms"}
+showRecs();
+
+/* ---------- Ses (Web Audio API) ---------- */
+var ac=null,sound=true;
+try{var s0=ld("rh_ses");if(s0===false)sound=false}catch(e){}
+function setSndUi(){var b=$("#snd");b.textContent=sound?"🔊":"🔇";b.classList.toggle("off",!sound)}
+setSndUi();
+$("#snd").addEventListener("click",function(){sound=!sound;sv("rh_ses",sound);setSndUi();if(sound)sfx.click()});
+function tone(f,d,type,v,when,f2){
+ if(!sound)return;
+ try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==="suspended")ac.resume();
+  var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(when||0);
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02);
+ }catch(e){}
+}
+var sfx={
+ click:function(){tone(520,.05,"triangle",.045)},
+ go:function(){tone(880,.12,"sine",.06)},
+ hit:function(){tone(660,.09,"triangle",.055,0,990)},
+ miss:function(){tone(170,.12,"sine",.045,0,110)},
+ rec:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,"sine",.055,i*.1)})}
+};
+
+/* ---------- Ortak ---------- */
+var mode="react",locked=0,copyTxt="";
+function show(cls,html){st.className=cls;ov.innerHTML=html}
+function now(){return performance.now()}
+
+/* ---------- Mod 1: Tepki Hızı ---------- */
+var R={n:0,times:[],state:"idle",to:0,t0:0};
+function rankOf(ms){
+ if(ms<200)return"E-Sporcu";if(ms<250)return"Şahin";if(ms<300)return"Hızlı";
+ if(ms<380)return"Ortalama";return"Yavaş";
+}
+function rIdle(){
+ clearTimeout(R.to);R={n:0,times:[],state:"idle",to:0,t0:0};
+ hud.style.display="none";bar.style.display="none";
+ show("","<h2>Tepki Hızı Testi</h2><p>Ekran kırmızıyken bekle. Yeşile döndüğü anda dokun veya tıkla. Toplam 5 tur oynanır; erken basarsan tur yenilenir.</p><span class='cta'>Başlamak için dokun</span>");
+}
+function rWait(){
+ R.state="wait";
+ show("red","<h2>Bekle…</h2><p>Tur "+(R.n+1)+" / 5</p>");
+ R.to=setTimeout(function(){
+  R.state="go";
+  show("green","<h2>ŞİMDİ!</h2>");
+  requestAnimationFrame(function(){R.t0=now()});
+  sfx.go();
+ },1200+Math.random()*2800);
+}
+function rFinish(){
+ R.state="done";locked=now()+500;
+ var sum=0,min=1e9;R.times.forEach(function(t){sum+=t;if(t<min)min=t});
+ var avg=Math.round(sum/R.times.length),rec="";
+ copyTxt="Refleks Testinde "+avg+" ms yaptım! Sen kaç yapabilirsin?";
+ if(bestMs==null||min<bestMs){bestMs=min;sv("rh_ms",bestMs);showRecs();rec="<div class='newrec'>Yeni en hızlı tepki rekoru: "+min+" ms</div>";setTimeout(sfx.rec,120)}
+ else sfx.hit();
+ var chips=R.times.map(function(t,i){return"<span>"+(i+1)+". tur: "+t+" ms</span>"}).join("");
+ show("","<p>Ortalama tepki süren</p><div class='big'>"+avg+"<small>ms</small></div><span class='rank'>"+rankOf(avg)+"</span>"+rec+"<div class='chips'>"+chips+"</div><div class='row'><span class='cta'>Tekrar oyna</span><button type='button' class='cta copy'>Skorumu Kopyala</button></div>");
+}
+function rPress(){
+ var s=R.state;
+ if(s==="idle"||s==="between"||s==="early"){sfx.click();rWait();}
+ else if(s==="wait"){
+  clearTimeout(R.to);R.state="early";sfx.miss();
+  show("early","<h2>Çok erken!</h2><p>Yeşili bekle. Tekrar denemek için dokun.</p>");
+ }
+ else if(s==="go"){
+  var ms=Math.round(now()-R.t0);if(ms<1)ms=1;
+  R.times.push(ms);R.n++;sfx.hit();
+  if(R.n>=5)rFinish();
+  else{R.state="between";show("","<p>Tur "+R.n+" / 5</p><div class='big'>"+ms+"<small>ms</small></div><span class='cta'>Sonraki tur için dokun</span>");}
+ }
+ else if(s==="done"){if(now()<locked)return;sfx.click();rIdle();rWait();}
+}
+
+/* ---------- Mod 2: Hedef Vurma ---------- */
+var T={run:false,raf:0,to:0,cur:null,score:0,hits:0,miss:0,rts:[],end:0};
+function aimIdle(){
+ aimStop();hud.style.display="none";bar.style.display="none";
+ show("","<h2>30 Saniye Hedef Vurma</h2><p>Beliren hedefleri küçülüp yok olmadan vur. Her isabet +100 puan. Kaçırmadan art arda 5 isabette 2x, 10 isabette 3x kombo çarpanı devreye girer; ıskalama veya boşa tıklama seriyi sıfırlar.</p><span class='cta'>Başlamak için dokun</span>");
+}
+function aimStop(){
+ T.run=false;cancelAnimationFrame(T.raf);clearTimeout(T.to);
+ if(T.cur&&T.cur.el.parentNode)T.cur.el.parentNode.removeChild(T.cur.el);
+ T.cur=null;
+}
+function mult(){var s=T.streak||0;return s>=10?3:s>=5?2:1}
+function acc(){var t=T.hits+T.miss;return t?Math.round(T.hits/t*100):100}
+function hudUp(left){
+ $("#hT").textContent=Math.max(0,left/1000).toFixed(1);
+ $("#hS").textContent=T.score;$("#hA").textContent="%"+acc();
+ var cm=mult(),ct="Kombo x"+cm+" ("+(T.streak||0)+")",ce=$("#hC");
+ if(ce.textContent!==ct){ce.textContent=ct;ce.style.borderColor=cm>1?"#ff2bd6":"";ce.style.color=cm>1?"#ff2bd6":""}
+ bar.style.width=Math.max(0,left/300)+"%";
+}
+function aimStart(){
+ aimStop();
+ T={run:true,raf:0,to:0,cur:null,score:0,hits:0,miss:0,rts:[],streak:0,max:0,end:now()+30000};
+ show("","");hud.style.display="flex";bar.style.display="block";
+ hudUp(30000);spawn();loop();
+}
+function spawn(){
+ if(!T.run)return;
+ var w=st.clientWidth,h=st.clientHeight;
+ var size=Math.max(54,Math.min(112,Math.min(w,h)*.24));
+ var m=size/2+6,top=m+34;
+ var x=m+Math.random()*Math.max(1,w-2*m),y=top+Math.random()*Math.max(1,h-top-m);
+ var el=document.createElement("div");el.className="target";
+ el.style.width=el.style.height=size+"px";
+ el.style.left=(x-size/2)+"px";el.style.top=(y-size/2)+"px";
+ el.style.transform="scale(.3)";
+ var o={el:el,x:x,y:y,t0:now(),life:Math.max(850,1500-T.hits*22),size:size};
+ el.addEventListener("pointerdown",function(e){e.stopPropagation();e.preventDefault();hit(o)});
+ st.appendChild(el);T.cur=o;
+}
+function loop(){
+ if(!T.run)return;
+ var t=now(),left=T.end-t;
+ if(left<=0){hudUp(0);aimEnd();return}
+ var o=T.cur;
+ if(o){
+  var p=(t-o.t0)/o.life;
+  if(p>=1){
+   T.miss++;T.streak=0;sfx.miss();o.el.remove();T.cur=null;
+   T.to=setTimeout(spawn,120);
+  }else{
+   var s=p<.3?.3+.7*(p/.3):1-.8*((p-.3)/.7);
+   o.el.style.transform="scale("+s.toFixed(3)+")";
+  }
+ }
+ hudUp(left);
+ T.raf=requestAnimationFrame(loop);
+}
+function burst(x,y,pts){
+ var cols=["#18f0ff","#ff2bd6","#ffd23f","#fff"];
+ for(var i=0;i<14;i++){
+  var d=document.createElement("span");d.className="pt";
+  d.style.left=x+"px";d.style.top=y+"px";d.style.background=cols[i%4];
+  d.style.boxShadow="0 0 8px "+cols[i%4];
+  st.appendChild(d);
+  var a=Math.random()*6.283,r=40+Math.random()*50;
+  var an=d.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},
+   {transform:"translate(calc(-50% + "+Math.cos(a)*r+"px),calc(-50% + "+Math.sin(a)*r+"px)) scale(.2)",opacity:0}],
+   {duration:450+Math.random()*200,easing:"cubic-bezier(.1,.7,.3,1)"});
+  an.onfinish=(function(n){return function(){n.remove()}})(d);
+ }
+ var p=document.createElement("div");p.className="pop";p.textContent="+"+pts;
+ p.style.left=(x-18)+"px";p.style.top=(y-12)+"px";st.appendChild(p);
+ var pa=p.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-46px)",opacity:0}],{duration:700,easing:"ease-out"});
+ pa.onfinish=function(){p.remove()};
+}
+function hit(o){
+ if(!T.run||T.cur!==o)return;
+ T.cur=null;var pm=mult();T.hits++;T.streak++;if(T.streak>T.max)T.max=T.streak;
+ var m=mult(),up=m>pm,pts=100*m;T.score+=pts;T.rts.push(now()-o.t0);
+ sfx.hit();if(up)tone(1175,.12,"sine",.05,.06);burst(o.x,o.y,pts);o.el.remove();
+ T.to=setTimeout(spawn,90);
+}
+function aimMiss(){if(T.run)T.streak=0;
+ if(!T.run)return;
+ T.miss++;sfx.miss();
+ st.classList.add("flash");setTimeout(function(){st.classList.remove("flash")},120);
+}
+function aimEnd(){
+ var score=T.score,a=acc(),sum=0;
+ T.rts.forEach(function(v){sum+=v});
+ var avg=T.rts.length?Math.round(sum/T.rts.length):0;
+ var fast=T.rts.length?Math.round(Math.min.apply(null,T.rts)):null;
+ aimStop();hud.style.display="none";bar.style.display="none";locked=now()+700;
+ copyTxt="Hedef Vurma modunda "+score+" puan yaptım! Sen kaç yapabilirsin?";
+ var rec="";
+ if(score>0&&(bestScore==null||score>bestScore)){bestScore=score;sv("rh_skor",score);rec="<div class='newrec'>Yeni en iyi skor!</div>";setTimeout(sfx.rec,120)}
+ if(fast!=null&&(bestMs==null||Math.round(fast)<bestMs)){bestMs=Math.round(fast);sv("rh_ms",bestMs)}
+ showRecs();
+ show("","<p>Süre doldu! Toplam skor</p><div class='big'>"+score+"</div>"+rec+
+  "<div class='stats'><div><b>%"+a+"</b><small>İsabet</small></div><div><b>"+(avg?avg+" ms":"-")+"</b><small>Ort. tepki</small></div><div><b>"+T.hits+"</b><small>Vurulan hedef</small></div><div><b>"+T.max+"</b><small>En uzun seri</small></div></div><div class='row'><span class='cta'>Tekrar oyna</span><button type='button' class='cta copy'>Skorumu Kopyala</button></div>");
+ T.done=true;
+}
+function aimPress(){
+ if(T.run){aimMiss();return}
+ if(now()<locked)return;
+ sfx.click();aimStart();
+}
+
+/* ---------- Olaylar ---------- */
+st.addEventListener("pointerdown",function(e){
+ e.preventDefault();
+ if(mode==="react")rPress();else aimPress();
+});
+function copyText(t,btn){
+ function ok(){btn.textContent="Kopyalandı ✓"}
+ function fail(){btn.textContent="Kopyalanamadı"}
+ function fb(){
+  try{
+   var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");
+   a.style.cssText="position:fixed;opacity:0;left:-999px;top:0";
+   document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+   var r=document.execCommand("copy");a.remove();r?ok():fail();
+  }catch(e){fail()}
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+ov.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest(".copy"))e.stopPropagation()});
+ov.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest(".copy");
+ if(b){sfx.click();copyText(copyTxt,b)}
+});
+function setMode(m){
+ mode=m;
+ document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)});
+ clearTimeout(R.to);aimStop();locked=now()+300;
+ if(m==="react")rIdle();else aimIdle();
+}
+document.querySelectorAll(".tab").forEach(function(b){
+ b.addEventListener("click",function(){sfx.click();setMode(b.dataset.m)});
+});
+document.addEventListener("keydown",function(e){
+ if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();if(mode==="react")rPress();else aimPress()}
+});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&mode==="aim"&&T.run)aimIdle()});
+window.addEventListener("contextmenu",function(e){e.preventDefault()});
+rIdle();
+})();
+</script>
+</body>
+</html>
